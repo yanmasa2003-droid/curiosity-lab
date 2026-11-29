@@ -11,7 +11,16 @@ const LabMath={
  packing(w,h,rotate){if(rotate)[w,h]=[h,w];return {w,h,cols:Math.floor(40/w),rows:Math.floor(30/h),count:Math.floor(40/w)*Math.floor(30/h)}},
  selection(p,w,t){const x=p/100*Math.pow(w,t);return 100*x/(x+1-p/100)},
  parallel(start){return Math.max(start+30,25)+5},
- clock(minutes){minutes=(Math.round(minutes)%1440+1440)%1440;return `${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`}
+ clock(minutes){minutes=(Math.round(minutes)%1440+1440)%1440;return `${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`},
+ unpaid(hours,opportunity,replacement){return {opportunity:hours*52*opportunity,replacement:hours*52*replacement}},
+ contrast(paper,mark){return paper<=0?0:Math.max(-100,Math.min(100,(paper-mark)/paper*100))},
+ cremation(index){return [
+  {year:1873,label:'火葬を禁止',rate:null,note:'宗教政策だけでなく、煙・臭気をめぐる都市問題も背景にありました。'},
+  {year:1875,label:'禁止を撤回',rate:null,note:'都市で埋葬場所を確保する負担も重なり、禁止は長く続きませんでした。'},
+  {year:1925,label:'全国43.2%',rate:43.2,note:'火葬は存在していても、全国では土葬の方が多い時期でした。'},
+  {year:1998,label:'全国約98.4%',rate:98.4,note:'施設と制度を伴って、火葬が全国的な標準になっていました。'},
+  {year:2022,label:'全国99.99%超',rate:99.99,note:'死体の埋葬103件、火葬1,611,745件という行政報告から計算できます。'}
+ ][index]}
 };
 function labRecord(id){return LAB_EXPERIMENTS.find(e=>e.id===id)}
 function labDefaults(e){return Object.fromEntries(e.controls.map(c=>[c.key,c.value]))}
@@ -207,6 +216,22 @@ function labModel(id,v){let body='',result='',richVisual='';
  }else if(id==='limiting'){
   const values=[v.a,v.b,v.c],level=Math.min(...values);body=`<rect x="165" y="${275-level*2}" width="270" height="${level*2}" fill="#7bbdc7" opacity=".7"/>`+values.map((h,i)=>`<rect x="${165+i*90}" y="${275-h*2}" width="82" height="${h*2}" rx="4" fill="#a68158" opacity=".55" stroke="#725735"/>${labText(206+i*90,305,'ABC'[i]+' '+h+'%',18,'currentColor','middle')}`).join('')+`<path d="M148 ${275-level*2}H454" stroke="#266677" stroke-width="3" stroke-dasharray="5 4"/>`;
   result=`樽にためられる上限は${level}%。今の一番低い板は${values.map((x,i)=>x===level?'ABC'[i]:'').filter(Boolean).join('・')}です。`;
+ }else if(id==='unpaid-work-value'){
+  const values=LabMath.unpaid(v.hours,v.opportunity,v.replacement),selected=v.method?values.replacement:values.opportunity,max=Math.max(values.opportunity,values.replacement,1),scale=320/max;
+  body=labText(36,48,'同じ '+v.hours+'時間/週を二つの式で評価',22)+
+   `<rect x="190" y="82" width="${values.opportunity*scale}" height="54" rx="7" fill="${labColors[0]}"/><rect x="190" y="174" width="${values.replacement*scale}" height="54" rx="7" fill="${labColors[1]}"/>`+
+   labText(36,116,'機会費用',19)+labText(36,208,'代替費用',19)+labText(522,116,(values.opportunity/10000).toFixed(0)+'万円/年',18,'currentColor','end')+labText(522,208,(values.replacement/10000).toFixed(0)+'万円/年',18,'currentColor','end')+
+   `<path d="M170 ${v.method?201:109}h350" stroke="#2f3130" stroke-width="3" stroke-dasharray="6 5"/>`;
+  result=`${v.method?'代替費用':'機会費用'}を表示：年 ${(selected/10000).toFixed(1)}万円。時間は同じで、使う時給が${v.method?v.replacement:v.opportunity}円です。`;
+ }else if(id==='omr-reflectance'){
+  const contrast=LabMath.contrast(v.paper,v.mark),read=v.mark<v.threshold;
+  body=labText(34,45,'センサーへ戻る光',22)+labBar(92,'白紙',v.paper,labColors[0])+labBar(162,'マーク',v.mark,labColors[1])+`<path d="M${150+3.6*v.threshold} 61V198" stroke="#303b3d" stroke-width="3" stroke-dasharray="6 5"/>`+labText(150+3.6*v.threshold,224,'判定境界 '+v.threshold+'%',15,'currentColor','middle')+labText(300,276,read?'マークとして読む':'未記入として扱う',25,read?'#397665':'#a34f45','middle');
+  result=`反射差 ${v.paper-v.mark}ポイント、PCS ${contrast.toFixed(1)}%。マーク反射率${v.mark}%は境界${v.threshold}%より${read?'低い':'高い'}ため、${read?'読取':'未記入'}判定です。`;
+ }else if(id==='cremation-timeline'){
+  const point=LabMath.cremation(v.milestone),years=[1873,1875,1925,1998,2022],x=55+v.milestone*122;
+  body=`<path d="M55 126H543" stroke="#79614f" stroke-width="5"/>`+years.map((year,i)=>`<circle cx="${55+i*122}" cy="126" r="${i===v.milestone?15:8}" fill="${i===v.milestone?labColors[1]:'#b9a893'}"/>${labText(55+i*122,164,year,15,'currentColor','middle')}`).join('')+labText(300,52,point.label,28,'currentColor','middle')+
+   (point.rate===null?labText(300,225,'この節目は割合ではなく制度の変更',20,'currentColor','middle'):`<rect x="80" y="205" width="440" height="38" rx="8" fill="#d9dfd8"/><rect x="80" y="205" width="${4.4*point.rate}" height="38" rx="8" fill="${labColors[0]}"/>${labText(300,232,'火葬 '+point.rate+'%',20,'white','middle')}`)+labText(x,105,'▼',18,labColors[1],'middle');
+  result=`${point.year}年：${point.note} ${v.lens?'制度・都市・施設の条件も重ねます。':'信仰だけで、この変化を説明できるか問い直します。'}`;
  }else if(id==='seat-formulas'){
   const votes=[v.a,v.b,v.c];
   const rows=[LabMath.seats(votes,v.n).seats,LabMath.seats(votes,v.n,2).seats];

@@ -1200,6 +1200,60 @@ const LAB_EXPERIMENTS=[
   "checked": "2026-11-25"
  },
  {
+  "id": "unpaid-work-value",
+  "group": "社会と制度",
+  "title": "家事の一時間、二つの値段",
+  "short": "時間を固定して、評価の式だけを切り替える。",
+  "article": "unpaid-housework",
+  "controls": [
+   {"key":"hours","label":"週の無償家事","min":0,"max":70,"value":28,"unit":"時間","step":1,"type":"range"},
+   {"key":"opportunity","label":"本人の仮想時給","min":1000,"max":6000,"value":2200,"unit":"円","step":100,"type":"range"},
+   {"key":"replacement","label":"代行する人の時給","min":1000,"max":4000,"value":1600,"unit":"円","step":100,"type":"range"},
+   {"key":"method","label":"表示する評価法","options":["機会費用","代替費用"],"value":0,"type":"select"}
+  ],
+  "prompt": "時間を28時間のままにして、評価法だけを切り替えてください。次に二つの時給を同じにします。",
+  "explain": "機会費用は、家事をした人が市場で得られたかもしれない賃金を使います。代替費用は、同じサービスを第三者に頼む場合の賃金を使います。時間が同じでも、問いと賃金が違えば推計額は変わります。",
+  "limit": "年額は週の時間×52週×時給だけで計算する比較模型です。税、同時行動、家事の質、外注会社の経費、情緒的な価値、実際の所得は含みません。",
+  "preset": {"hours":28,"opportunity":3000,"replacement":1500,"method":1},
+  "references": [{"name":"内閣府：無償労働の貨幣評価について","url":"https://www.esri.cao.go.jp/jp/sna/sonota/satellite/roudou/contents/unpaid_970515.html","language":"ja"}],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "omr-reflectance",
+  "group": "科学と偶然",
+  "title": "センサーには、どこまで黒く見える？",
+  "short": "紙・マーク・判定境界の反射率を動かす。",
+  "article": "omr-light",
+  "controls": [
+   {"key":"paper","label":"白紙の反射率","min":40,"max":100,"value":70,"unit":"%","step":1,"type":"range"},
+   {"key":"mark","label":"マークの反射率","min":0,"max":90,"value":10,"unit":"%","step":1,"type":"range"},
+   {"key":"threshold","label":"マーク判定の境界","min":5,"max":80,"value":35,"unit":"%","step":1,"type":"range"}
+  ],
+  "prompt": "マークを10%から50%へ上げ、見た目の黒ではなく反射率の判定がどう変わるか見てください。",
+  "explain": "OMRは特定の波長の光を当て、戻る光が少ない位置をマークと判定します。紙と印の反射率の差が大きいほど余裕が増えます。人の目で黒く見えるインクでも、近赤外光をよく返す場合があります。",
+  "limit": "一つの反射率と境界だけを使う模型です。実機の波長特性、用紙の位置合わせ、印刷色、濃度の多段階判定、再読取、汚れや搬送誤差は再現しません。",
+  "preset": {"paper":70,"mark":50,"threshold":35},
+  "references": [{"name":"セコニック：近赤外光・可視光センサー FAQ","url":"https://www.sekonic.co.jp/product/faq/","language":"ja"}],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "cremation-timeline",
+  "group": "歴史と文化",
+  "title": "火葬の常識は、いつできた？",
+  "short": "五つの節目と、二つの説明のレンズを重ねる。",
+  "article": "cremation-system",
+  "controls": [
+   {"key":"milestone","label":"見る時点","options":["1873 禁止","1875 撤回","1925 43.2%","1998 約98.4%","2022 99.99%超"],"value":0,"type":"select"},
+   {"key":"lens","label":"説明のレンズ","options":["信仰だけを見る","制度・都市・施設も見る"],"value":0,"type":"select"}
+  ],
+  "prompt": "1873年から2022年へ進め、信仰だけで説明しにくい転換を探してから、レンズを切り替えてください。",
+  "explain": "火葬の存在は古くても、全国の標準になる過程は新しく、禁止と撤回、都市の埋葬条件、火葬場の整備などが重なります。節目を並べると、起源と普及を同じ問いにしないで済みます。",
+  "limit": "選んだ節目を比較する年表で、原因の寄与率を計算するモデルではありません。1925年と1998年は参考文献の全国値、2022年は衛生行政報告例の件数から算出した値です。",
+  "preset": {"milestone":4,"lens":1},
+  "references": [{"name":"国立国会図書館：火葬が普及した時期","url":"https://crd.ndl.go.jp/reference/entry/reference/show?asc=desc&fi=2_3+2_0&id=1000149083&lsmp=1&mcmd=25&page=ref_view&rnk=1&st=ref_cnt_all&type=reference","language":"ja"}],
+  "checked": "2026-11-29"
+ },
+ {
   "id": "pendulum",
   "group": "科学と偶然",
   "title": "振り子のリズム",
