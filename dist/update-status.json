@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "contentVersion": 9,
-  "lastAttempt": "2026-11-29T22:34:01.308Z",
-  "lastAdded": "2026-11-30",
-  "status": "published",
-  "remaining": 1,
+  "contentVersion": 10,
+  "lastAttempt": "2026-12-01T23:30:31.291Z",
+  "lastAdded": "2026-12-02",
+  "status": "awaiting-review",
+  "remaining": 0,
   "held": 0,
   "videoResearch": {
     "reviewedInputs": 0,
