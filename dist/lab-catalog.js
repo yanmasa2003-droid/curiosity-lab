@@ -1254,6 +1254,61 @@ const LAB_EXPERIMENTS=[
   "checked": "2026-11-29"
  },
  {
+  "id": "consent-interface",
+  "group": "社会と制度",
+  "title": "拒否への道だけ、長くしたら？",
+  "short": "文面は同じまま、二つの選択に必要な操作を比べる。",
+  "article": "consent-friction",
+  "controls": [
+   {"key":"steps","label":"拒否までの追加操作","min":0,"max":4,"value":0,"unit":"手","step":1,"type":"range"},
+   {"key":"balance","label":"ボタンの見せ方","options":["同じ強さ","承諾だけ強調"],"value":0,"type":"select"},
+   {"key":"need","label":"対象の機能","options":["追加機能","基本機能"],"value":0,"type":"select"}
+  ],
+  "prompt": "説明文を変えず、拒否までの操作を0手から4手へ増やしてください。次にボタンの強さだけを変えます。",
+  "explain": "画面上で承諾と拒否に必要な操作数と視覚的な強さを分けて表示します。クリック結果だけでなく、そこへ至る選択環境を比べる模型です。",
+  "limit": "有効な同意や違法性を判定する模型ではありません。実際の判断は、処理目的、必要性、説明、撤回方法、不利益、適用法令など個別の事情によります。",
+  "preset": {"steps":3,"balance":1,"need":1},
+  "references": [{"name":"消費者庁：ダークパターンに関する取引の実態調査","url":"https://www.caa.go.jp/policies/future/icprc/research_010","language":"ja"}],
+  "checked": "2026-12-06"
+ },
+ {
+  "id": "tax-balance",
+  "group": "社会と制度",
+  "title": "財源をならすと、何が残る？",
+  "short": "二地域の合計を保ったまま、格差だけを動かす。",
+  "article": "tax-equalization",
+  "controls": [
+   {"key":"a","label":"都市Aの財源","min":20,"max":120,"value":100,"unit":"","step":1,"type":"range"},
+   {"key":"b","label":"地域Bの財源","min":20,"max":120,"value":40,"unit":"","step":1,"type":"range"},
+   {"key":"rate","label":"差をならす度合い","min":0,"max":100,"value":40,"unit":"%","step":5,"type":"range"}
+  ],
+  "prompt": "二地域の初期値を固定し、ならす度合いを0%から100%へ動かしてください。合計と差を別々に観察します。",
+  "explain": "高い側と低い側の差の一部を移し、二地域の合計を変えずに格差を縮めます。100%では二地域が平均値で同じになります。",
+  "limit": "架空の二地域だけを使う配分模型です。地方交付税や特別法人事業譲与税の実際の算式ではなく、人口、行政需要、国税、税源育成への影響を含みません。",
+  "preset": {"a":100,"b":40,"rate":100},
+  "references": [{"name":"全国知事会：令和9年度税財政等に関する提案","url":"https://www.nga.gr.jp/committee_pt/committee/chihozei/r08/post_1183.html","language":"ja"}],
+  "checked": "2026-12-06"
+ },
+ {
+  "id": "training-allocation",
+  "group": "社会と制度",
+  "title": "12週間を、どう修業に配る？",
+  "short": "期間と練習の内訳を分けて設計する。",
+  "article": "craft-training",
+  "controls": [
+   {"key":"weeks","label":"訓練期間","min":4,"max":104,"value":12,"unit":"週","step":1,"type":"range"},
+   {"key":"basics","label":"基本・衛生の重み","min":0,"max":100,"value":40,"unit":"","step":5,"type":"range"},
+   {"key":"guided","label":"指導付き実践の重み","min":0,"max":100,"value":40,"unit":"","step":5,"type":"range"},
+   {"key":"variation","label":"条件を変えた応用の重み","min":0,"max":100,"value":20,"unit":"","step":5,"type":"range"}
+  ],
+  "prompt": "期間を12週に固定して配分を変え、次に配分を保ったまま52週へ伸ばしてください。",
+  "explain": "三つの重みを100%へ正規化し、訓練期間をそれぞれに配分します。期間の長さと、経験する練習の種類は別の設計変数です。",
+  "limit": "週数の配分だけを示し、合格率や職人度は計算しません。実際の訓練に必要な座学、接客、経営、休養、監督、技能評価は単純化しています。",
+  "preset": {"weeks":52,"basics":25,"guided":45,"variation":30},
+  "references": [{"name":"厚生労働省：認定職業訓練","url":"https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/jinzaikaihatsu/training_employer/nintei/index.html","language":"ja"}],
+  "checked": "2026-12-06"
+ },
+ {
   "id": "pendulum",
   "group": "科学と偶然",
   "title": "振り子のリズム",

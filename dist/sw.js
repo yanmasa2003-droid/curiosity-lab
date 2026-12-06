@@ -1,4 +1,4 @@
-const CACHE='curiosity-lab-v1-9-lessons-20261129',ROOT=new URL('./',self.location).href;
+const CACHE='curiosity-lab-v1-10-lessons-20261206',ROOT=new URL('./',self.location).href;
 const FILES=['./','./index.html','./style.css?v=20261125video','./app.js?v=20261129lessons','./rooms.js','./lab.css?v=20261126pivot','./lab-catalog.js?v=20261129lessons','./labs.js?v=20261129lessons','./channels.js?v=20261125video','./channels.json','./content.json','./update-status.json','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png','./assets/space.jpg','./assets/jelly.jpg','./assets/forest.jpg','./assets/moon.jpg','./assets/ocean.jpg','./assets/city.jpg','./assets/history.jpg','./assets/laundry.jpg','./assets/kitchen.jpg','./assets/tools.jpg','./assets/writing.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new URL(f,ROOT).href))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('curiosity-lab-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

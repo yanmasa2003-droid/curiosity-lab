@@ -14,6 +14,8 @@ const LabMath={
  clock(minutes){minutes=(Math.round(minutes)%1440+1440)%1440;return `${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`},
  unpaid(hours,opportunity,replacement){return {opportunity:hours*52*opportunity,replacement:hours*52*replacement}},
  contrast(paper,mark){return paper<=0?0:Math.max(-100,Math.min(100,(paper-mark)/paper*100))},
+ equalize(a,b,rate){const high=Math.max(a,b),low=Math.min(a,b),transfer=(high-low)*rate/200,values=a>=b?[a-transfer,b+transfer]:[a+transfer,b-transfer];return {values,transfer,total:a+b,gap:Math.abs(values[0]-values[1])}},
+ training(weights,weeks){const shares=this.allocation(weights);return {shares,weeks:shares.map(p=>p*weeks/100)}},
  cremation(index){return [
   {year:1873,label:'火葬を禁止',rate:null,note:'宗教政策だけでなく、煙・臭気をめぐる都市問題も背景にありました。'},
   {year:1875,label:'禁止を撤回',rate:null,note:'都市で埋葬場所を確保する負担も重なり、禁止は長く続きませんでした。'},
@@ -232,6 +234,24 @@ function labModel(id,v){let body='',result='',richVisual='';
   body=`<path d="M55 126H543" stroke="#79614f" stroke-width="5"/>`+years.map((year,i)=>`<circle cx="${55+i*122}" cy="126" r="${i===v.milestone?15:8}" fill="${i===v.milestone?labColors[1]:'#b9a893'}"/>${labText(55+i*122,164,year,15,'currentColor','middle')}`).join('')+labText(300,52,point.label,28,'currentColor','middle')+
    (point.rate===null?labText(300,225,'この節目は割合ではなく制度の変更',20,'currentColor','middle'):`<rect x="80" y="205" width="440" height="38" rx="8" fill="#d9dfd8"/><rect x="80" y="205" width="${4.4*point.rate}" height="38" rx="8" fill="${labColors[0]}"/>${labText(300,232,'火葬 '+point.rate+'%',20,'white','middle')}`)+labText(x,105,'▼',18,labColors[1],'middle');
   result=`${point.year}年：${point.note} ${v.lens?'制度・都市・施設の条件も重ねます。':'信仰だけで、この変化を説明できるか問い直します。'}`;
+ }else if(id==='consent-interface'){
+  const accept=1,reject=1+v.steps,acceptColor=v.balance?labColors[1]:labColors[0],rejectColor=labColors[0];
+  body=labText(300,42,v.need?'基本機能を使うための画面':'追加機能を選ぶ画面',23,'currentColor','middle')+
+   `<rect x="65" y="78" width="210" height="64" rx="9" fill="${acceptColor}" opacity="${v.balance?1:.8}"/>${labText(170,118,'同意する · '+accept+'操作',19,'white','middle')}`+
+   `<rect x="325" y="78" width="210" height="64" rx="9" fill="${rejectColor}" opacity="${v.balance ? .25 : .8}" stroke="${rejectColor}"/>${labText(430,118,'同意しない',19,v.balance?'currentColor':'white','middle')}`+
+   Array.from({length:reject},(_,i)=>`<circle cx="${325+i*(190/Math.max(1,reject-1))}" cy="208" r="12" fill="${rejectColor}" opacity="${.35+i/reject*.65}"/>`).join('')+
+   labText(300,270,`承諾 ${accept}操作 / 拒否 ${reject}操作`,25,'currentColor','middle');
+  result=`説明文は同じ。承諾は${accept}操作、拒否は${reject}操作で、差は${reject-accept}操作です。ボタンは${v.balance?'承諾だけ強調':'同じ強さ'}。これは同意の有効性を自動判定しません。`;
+ }else if(id==='tax-balance'){
+  const r=LabMath.equalize(v.a,v.b,v.rate),max=Math.max(v.a,v.b,1),scale=250/max;
+  body=labText(300,38,'二地域の合計 '+r.total.toFixed(0),22,'currentColor','middle')+
+   [['都市A',v.a,r.values[0],labColors[0]],['地域B',v.b,r.values[1],labColors[1]]].map(([label,before,after,color],i)=>{const y=82+i*105;return labText(28,y+18,label,19)+`<rect x="120" y="${y}" width="${before*scale}" height="30" rx="5" fill="${color}" opacity=".25"/><rect x="120" y="${y+38}" width="${after*scale}" height="30" rx="5" fill="${color}"/>`+labText(555,y+23,'前 '+before.toFixed(0),16,'currentColor','end')+labText(555,y+61,'後 '+after.toFixed(1),16,'currentColor','end')}).join('')+
+   labText(300,304,`移転 ${r.transfer.toFixed(1)} / 移転後の差 ${r.gap.toFixed(1)}`,20,'currentColor','middle');
+  result=`A ${v.a}・B ${v.b}から${r.transfer.toFixed(1)}を移転。移転後はA ${r.values[0].toFixed(1)}、B ${r.values[1].toFixed(1)}。合計${r.total.toFixed(0)}は変わらず、差は${Math.abs(v.a-v.b).toFixed(0)}から${r.gap.toFixed(1)}へ変わりました。`;
+ }else if(id==='training-allocation'){
+  const r=LabMath.training([v.basics,v.guided,v.variation],v.weeks),labels=['基本・衛生','指導付き実践','条件を変えた応用'];
+  body=r.shares.map((p,i)=>labBar(70+i*72,labels[i],p,labColors[i])).join('')+labText(300,298,`合計 ${v.weeks}週`,22,'currentColor','middle');
+  result=labels.map((label,i)=>`${label} ${r.shares[i].toFixed(1)}%（${r.weeks[i].toFixed(1)}週）`).join(' / ')+'。これは技能の合格率ではなく、訓練時間の配分です。';
  }else if(id==='seat-formulas'){
   const votes=[v.a,v.b,v.c];
   const rows=[LabMath.seats(votes,v.n).seats,LabMath.seats(votes,v.n,2).seats];
