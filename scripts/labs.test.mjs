@@ -6,8 +6,8 @@ const content=JSON.parse(fs.readFileSync('dist/content.json'));
 const ctx=vm.createContext({document:{addEventListener(){}},location:{hash:'#lab'},data:content.articles,esc:x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),videoCard:v=>`<div>${v.title} ${v.url}</div>`});
 vm.runInContext(fs.readFileSync('dist/lab-catalog.js','utf8')+'\n'+fs.readFileSync('dist/labs.js','utf8')+'\nthis.catalog=LAB_EXPERIMENTS;this.groups=LAB_GROUPS;this.math=LabMath;',ctx);
 const plain=x=>JSON.parse(JSON.stringify(x));
-test('38 experiments span eight genres with live exhibit links and Japanese media',()=>{
- assert.equal(ctx.catalog.length,38);assert.equal(new Set(ctx.catalog.map(e=>e.id)).size,38);assert.equal(ctx.groups.length,8);
+test('41 experiments span eight genres with live exhibit links and Japanese media',()=>{
+ assert.equal(ctx.catalog.length,41);assert.equal(new Set(ctx.catalog.map(e=>e.id)).size,41);assert.equal(ctx.groups.length,8);
  for(const g of ctx.groups)assert.ok(ctx.catalog.filter(e=>e.group===g.name).length>=3,g.name);
  for(const e of ctx.catalog){const a=content.articles.find(a=>a.id===e.article);assert.ok(a,e.id);assert.ok(a.videos.some(v=>['ja','ja-subtitles','ja-text'].includes(v.language)),e.id);assert.ok(e.explain.length>50&&e.limit.length>25,e.id);for(const s of e.references){assert.equal(s.language,'ja');assert.equal(new URL(s.url).protocol,'https:')};ctx.fixture=e;assert.match(vm.runInContext('labMedia(fixture)',ctx),/日本語の参考資料/)}
 });
@@ -47,10 +47,13 @@ test('new video-led models preserve their units and milestones',()=>{
  assert.deepEqual([0,1,2,3,4].map(i=>ctx.math.cremation(i).year),[1873,1875,1925,1998,2022]);
  const equal=ctx.math.equalize(100,40,100);assert.deepEqual(JSON.parse(JSON.stringify(equal.values)),[70,70]);assert.equal(equal.total,140);assert.equal(equal.gap,0);
  const training=ctx.math.training([0,0,0],12);assert.equal(Math.round(training.shares.reduce((a,b)=>a+b)),100);assert.equal(Math.round(training.weeks.reduce((a,b)=>a+b)),12);
+ const seating=ctx.math.seating(4,1,1);assert.equal(seating.tables.length,2);assert.ok(seating.cross>0);assert.ok(seating.contacts>=seating.cross);
+ const fare=ctx.math.fare(80,80,120,10);assert.equal(fare.beforeRevenue,36800);assert.equal(fare.afterVisitors,72);assert.equal(fare.afterOver,32);
+ const experience=ctx.math.experience(1,1,1,1);assert.deepEqual(plain(experience),{supports:3,risks:1,background:true,choice:true,reflection:true,sensitive:true});
 });
 test('gallery filtering and every direct experiment route render a complete experience',()=>{
- assert.equal((vm.runInContext('lab()',ctx).match(/class="lab-tile"/g)||[]).length,38);
- vm.runInContext("labGroup='歴史と文化'",ctx);assert.equal((vm.runInContext('lab()',ctx).match(/class="lab-tile"/g)||[]).length,6);
+ assert.equal((vm.runInContext('lab()',ctx).match(/class="lab-tile"/g)||[]).length,41);
+ vm.runInContext("labGroup='歴史と文化'",ctx);assert.equal((vm.runInContext('lab()',ctx).match(/class="lab-tile"/g)||[]).length,7);
  for(const e of ctx.catalog){ctx.location.hash='#lab-'+e.id;const html=vm.runInContext('lab()',ctx);assert.match(html,/lab-workshop/);assert.match(html,/日本語の参考資料/);assert.match(html,/いまの発見をGPTへコピー/)}
 });
 

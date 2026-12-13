@@ -1309,6 +1309,62 @@ const LAB_EXPERIMENTS=[
   "checked": "2026-12-06"
  },
  {
+  "id": "seating-network",
+  "group": "社会と制度",
+  "title": "席を替えると、誰とつながる？",
+  "short": "架空の12人を、卓の大きさと混ぜ方で並べ直す。",
+  "article": "seating-networks",
+  "controls": [
+   {"key":"size","label":"一卓の人数","min":3,"max":6,"value":4,"unit":"人","step":1,"type":"range"},
+   {"key":"mix","label":"最初の並べ方","options":["所属ごと","三所属を交互に"],"value":0,"type":"select"},
+   {"key":"rotate","label":"二回目の席替え","options":["しない","別の並びへ移る"],"value":0,"type":"select"}
+  ],
+  "prompt": "4人卓・所属ごとで始め、席替えだけを有効にしてください。次に最初から交互へ変え、異なる所属との接触数を比べます。",
+  "explain": "同じ卓になった二人を一つの接触として数え、二回目は初回になかった組合せだけを追加します。座席の形ではなく、関係の網がどう広がるかを可視化します。",
+  "limit": "架空の12人と三所属だけの模型です。会話の質、性格、役職、聞こえやすさ、本人の安心、実際の発言量や満足度は予測しません。",
+  "preset": {"size":4,"mix":1,"rotate":1},
+  "references": [{"name":"日本認知科学会：ワールドカフェにおける席替えを介した対話過程の変容","url":"https://www.jstage.jst.go.jp/article/jcss/32/2/32_2024.063/_article/-char/ja/","language":"ja"}],
+  "checked": "2026-12-13"
+ },
+ {
+  "id": "resident-fare",
+  "group": "社会と制度",
+  "title": "運賃を変えると、混雑も減る？",
+  "short": "収入と車内上限を、別の結果として見る。",
+  "article": "resident-bus-fare",
+  "controls": [
+   {"key":"residents","label":"市民の利用者","min":20,"max":180,"value":80,"unit":"人","step":5,"type":"range"},
+   {"key":"visitors","label":"市外の利用者","min":20,"max":180,"value":80,"unit":"人","step":5,"type":"range"},
+   {"key":"capacity","label":"この模型の上限","min":60,"max":240,"value":120,"unit":"人","step":10,"type":"range"},
+   {"key":"response","label":"市外利用が減る仮定","min":0,"max":40,"value":0,"unit":"%","step":5,"type":"range"}
+  ],
+  "prompt": "人数を固定して価格だけ変え、収入と上限超過を見ます。次に市外利用が10%減るという仮定を置き、どちらの数字が動くか比べます。",
+  "explain": "改定前を全員230円、改定後を市民200円・市外360円として、一便分の運賃収入と架空の上限超過を別々に計算します。",
+  "limit": "需要の減少率は予測ではなく操作する仮定です。定期券、ポイント、乗継ぎ、増便費用、時間帯、実際の車両定員、国の認可は含みません。",
+  "preset": {"residents":80,"visitors":80,"capacity":120,"response":10},
+  "references": [{"name":"京都市交通局：市バスの市民価格の制度概要について","url":"https://www.city.kyoto.lg.jp/kotsu/page/0000351261.html","language":"ja"}],
+  "checked": "2026-12-13"
+ },
+ {
+  "id": "experience-design",
+  "group": "歴史と文化",
+  "title": "体験を、学びに変える条件は？",
+  "short": "背景、選択、振り返り、当事者性を一つずつ点検する。",
+  "article": "experience-learning",
+  "controls": [
+   {"key":"background","label":"体験前の背景資料","options":["なし","複数の資料あり"],"value":0,"type":"select"},
+   {"key":"choice","label":"参加しない選択","options":["実質的にない","同等の別課題あり"],"value":0,"type":"select"},
+   {"key":"reflection","label":"体験後の振り返り","options":["感想だけ","条件差と資料を検討"],"value":0,"type":"select"},
+   {"key":"sensitive","label":"扱う題材","options":["一般的な題材","信仰・被害など当事者性が高い"],"value":0,"type":"select"}
+  ],
+  "prompt": "背景も選択も振り返りもない状態を確認し、一つずつ有効にしてください。最後に当事者性の高い題材へ変え、必要な配慮を考えます。",
+  "explain": "活動の派手さを点数にせず、事前理解、参加の選択、事後の検討という学習条件と、当事者性・強制のリスクを別の欄に表示します。",
+  "limit": "授業の合否、違法性、歴史理解、児童の感情を判定する模型ではありません。実施には年齢、学級関係、題材、保護者・当事者への配慮など個別の検討が必要です。",
+  "preset": {"background":1,"choice":1,"reflection":1,"sensitive":1},
+  "references": [{"name":"文部科学省：小学校学習指導要領解説 総則編","url":"https://www.mext.go.jp/content/20230308-mxt_kyoiku02-100002607_001.pdf","language":"ja"}],
+  "checked": "2026-12-13"
+ },
+ {
   "id": "pendulum",
   "group": "科学と偶然",
   "title": "振り子のリズム",

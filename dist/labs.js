@@ -16,6 +16,19 @@ const LabMath={
  contrast(paper,mark){return paper<=0?0:Math.max(-100,Math.min(100,(paper-mark)/paper*100))},
  equalize(a,b,rate){const high=Math.max(a,b),low=Math.min(a,b),transfer=(high-low)*rate/200,values=a>=b?[a-transfer,b+transfer]:[a+transfer,b-transfer];return {values,transfer,total:a+b,gap:Math.abs(values[0]-values[1])}},
  training(weights,weeks){const shares=this.allocation(weights);return {shares,weeks:shares.map(p=>p*weeks/100)}},
+ seating(size,mix,rotate){
+  const people=Array.from({length:12},(_,i)=>({id:i,group:'ABC'[Math.floor(i/4)]}));
+  const first=mix?Array.from({length:12},(_,i)=>people[(i%3)*4+Math.floor(i/3)]):people;
+  const rounds=[first];if(rotate)rounds.push(Array.from({length:12},(_,i)=>first[(i*5)%12]));
+  const contacts=new Set(),cross=new Set();
+  const tables=rounds.map(round=>Array.from({length:Math.ceil(12/size)},(_,t)=>round.slice(t*size,(t+1)*size)));
+  for(const round of tables)for(const table of round)for(let i=0;i<table.length;i++)for(let j=i+1;j<table.length;j++){
+   const key=[table[i].id,table[j].id].sort((a,b)=>a-b).join('-');contacts.add(key);if(table[i].group!==table[j].group)cross.add(key);
+  }
+  return {tables,contacts:contacts.size,cross:cross.size};
+ },
+ fare(residents,visitors,capacity,response){const afterVisitors=visitors*(1-response/100);return {beforeRevenue:(residents+visitors)*230,afterRevenue:residents*200+afterVisitors*360,beforeOver:Math.max(0,residents+visitors-capacity),afterOver:Math.max(0,residents+afterVisitors-capacity),afterVisitors}},
+ experience(background,choice,reflection,sensitive){return {supports:background+choice+reflection,risks:(choice?0:1)+(sensitive?1:0),background:!!background,choice:!!choice,reflection:!!reflection,sensitive:!!sensitive}},
  cremation(index){return [
   {year:1873,label:'火葬を禁止',rate:null,note:'宗教政策だけでなく、煙・臭気をめぐる都市問題も背景にありました。'},
   {year:1875,label:'禁止を撤回',rate:null,note:'都市で埋葬場所を確保する負担も重なり、禁止は長く続きませんでした。'},
@@ -252,6 +265,18 @@ function labModel(id,v){let body='',result='',richVisual='';
   const r=LabMath.training([v.basics,v.guided,v.variation],v.weeks),labels=['基本・衛生','指導付き実践','条件を変えた応用'];
   body=r.shares.map((p,i)=>labBar(70+i*72,labels[i],p,labColors[i])).join('')+labText(300,298,`合計 ${v.weeks}週`,22,'currentColor','middle');
   result=labels.map((label,i)=>`${label} ${r.shares[i].toFixed(1)}%（${r.weeks[i].toFixed(1)}週）`).join(' / ')+'。これは技能の合格率ではなく、訓練時間の配分です。';
+ }else if(id==='seating-network'){
+  const r=LabMath.seating(v.size,v.mix,v.rotate),round=r.tables[r.tables.length-1];
+  body=round.map((table,t)=>{const cx=85+t%4*145,cy=95+Math.floor(t/4)*145,rad=42;return `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="#fff9" stroke="#5f7e78"/>`+table.map((p,i)=>{const angle=2*Math.PI*i/table.length-Math.PI/2,x=cx+Math.cos(angle)*70,y=cy+Math.sin(angle)*70;return `<circle cx="${x}" cy="${y}" r="18" fill="${labColors['ABC'.indexOf(p.group)]}"/>${labText(x,y+5,p.group+(p.id+1),12,'white','middle')}`}).join('')}).join('');
+  result=`${r.tables.length}回の配置で、同席した組合せは${r.contacts}組。そのうち所属が異なる組合せは${r.cross}組です。丸は架空の12人、色は所属です。`;
+ }else if(id==='resident-fare'){
+  const r=LabMath.fare(v.residents,v.visitors,v.capacity,v.response),max=Math.max(r.beforeRevenue,r.afterRevenue,1),scale=340/max;
+  body=labText(28,42,'1便の架空モデル',21)+`<rect x="190" y="70" width="${r.beforeRevenue*scale}" height="45" rx="6" fill="${labColors[0]}" opacity=".45"/><rect x="190" y="140" width="${r.afterRevenue*scale}" height="45" rx="6" fill="${labColors[1]}"/>`+labText(28,100,'一律230円',18)+labText(28,170,'市民200円・市外360円',16)+labText(560,100,Math.round(r.beforeRevenue)+'円',16,'currentColor','end')+labText(560,170,Math.round(r.afterRevenue)+'円',16,'currentColor','end')+labText(300,238,`上限超過：前 ${r.beforeOver.toFixed(0)}人 → 後 ${r.afterOver.toFixed(0)}人`,24,'currentColor','middle')+labText(300,280,`仮定後の市外利用 ${r.afterVisitors.toFixed(1)}人`,17,'currentColor','middle');
+  result=`運賃収入は${Math.round(r.beforeRevenue).toLocaleString()}円から${Math.round(r.afterRevenue).toLocaleString()}円。上限超過は${r.beforeOver.toFixed(0)}人から${r.afterOver.toFixed(0)}人です。利用減は観測値ではなく選んだ仮定です。`;
+ }else if(id==='experience-design'){
+  const r=LabMath.experience(v.background,v.choice,v.reflection,v.sensitive),items=[['背景資料',r.background],['不参加の選択',r.choice],['事後の振り返り',r.reflection]];
+  body=items.map(([label,on],i)=>`<rect x="45" y="${45+i*68}" width="330" height="48" rx="8" fill="${on?labColors[0]:'#c9cbc5'}"/>${labText(210,76+i*68,label,19,on?'white':'#555','middle')}`).join('')+`<rect x="410" y="45" width="145" height="184" rx="9" fill="${r.sensitive?'#e8c7bd':'#dce7df'}"/>${labText(482,88,'当事者性',18,'currentColor','middle')}${labText(482,122,r.sensitive?'高い象徴':'一般的題材',17,'currentColor','middle')}${labText(482,182,`配慮 ${r.risks}件`,22,'currentColor','middle')}`+labText(300,280,`学習を支える条件 ${r.supports}/3`,24,'currentColor','middle');
+  result=`学習を支える条件は${r.supports}/3、配慮を要する表示は${r.risks}件です。これは授業の合否、適法性、児童の感情を判定する点数ではありません。`;
  }else if(id==='seat-formulas'){
   const votes=[v.a,v.b,v.c];
   const rows=[LabMath.seats(votes,v.n).seats,LabMath.seats(votes,v.n,2).seats];
