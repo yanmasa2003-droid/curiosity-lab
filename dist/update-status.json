@@ -1,14 +1,14 @@
 {
   "version": 1,
   "contentVersion": 12,
-  "lastAttempt": "2026-12-16T09:39:59.774Z",
+  "lastAttempt": "2026-12-18T01:05:48.135Z",
   "lastAdded": "2026-12-13",
   "status": "awaiting-review",
   "remaining": 0,
   "held": 0,
   "videoResearch": {
     "reviewedInputs": 0,
-    "awaitingEvidence": 175
+    "awaitingEvidence": 176
   },
   "schedule": "月・水・金 7:00（日本時間）"
 }
