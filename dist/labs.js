@@ -29,6 +29,14 @@ const LabMath={
  },
  fare(residents,visitors,capacity,response){const afterVisitors=visitors*(1-response/100);return {beforeRevenue:(residents+visitors)*230,afterRevenue:residents*200+afterVisitors*360,beforeOver:Math.max(0,residents+visitors-capacity),afterOver:Math.max(0,residents+afterVisitors-capacity),afterVisitors}},
  experience(background,choice,reflection,sensitive){return {supports:background+choice+reflection,risks:(choice?0:1)+(sensitive?1:0),background:!!background,choice:!!choice,reflection:!!reflection,sensitive:!!sensitive}},
+ gift(rule,review,privateExit){const rows=[
+  {price:2,family:0,reach:3,label:'所得差が取引量へ直結'},
+  {price:0,family:0,reach:1,label:'不足は待機時間へ移る'},
+  {price:0,family:3,reach:1,label:'愛情と役割期待が重なる'},
+  {price:0,family:0,reach:2,label:'提供先と関係を切り離す'}
+ ][rule];return {...rows,safeguards:review+privateExit,review:!!review,privateExit:!!privateExit}},
+ rush(people,trains,capacity,shift){const peak=people*(1-shift/100),transport=trains*capacity;return {peak,shifted:people-peak,transport,rate:peak/transport*100}},
+ market(growth,shares){const normalized=this.allocation([shares[0],shares[1],Math.max(0,100-shares[0]-shares[1])]);return {market:growth.reduce((a,b)=>a+b,0)/growth.length,store:growth.reduce((sum,g,i)=>sum+g*normalized[i]/100,0),shares:normalized}},
  cremation(index){return [
   {year:1873,label:'火葬を禁止',rate:null,note:'宗教政策だけでなく、煙・臭気をめぐる都市問題も背景にありました。'},
   {year:1875,label:'禁止を撤回',rate:null,note:'都市で埋葬場所を確保する負担も重なり、禁止は長く続きませんでした。'},
@@ -277,6 +285,18 @@ function labModel(id,v){let body='',result='',richVisual='';
   const r=LabMath.experience(v.background,v.choice,v.reflection,v.sensitive),items=[['背景資料',r.background],['不参加の選択',r.choice],['事後の振り返り',r.reflection]];
   body=items.map(([label,on],i)=>`<rect x="45" y="${45+i*68}" width="330" height="48" rx="8" fill="${on?labColors[0]:'#c9cbc5'}"/>${labText(210,76+i*68,label,19,on?'white':'#555','middle')}`).join('')+`<rect x="410" y="45" width="145" height="184" rx="9" fill="${r.sensitive?'#e8c7bd':'#dce7df'}"/>${labText(482,88,'当事者性',18,'currentColor','middle')}${labText(482,122,r.sensitive?'高い象徴':'一般的題材',17,'currentColor','middle')}${labText(482,182,`配慮 ${r.risks}件`,22,'currentColor','middle')}`+labText(300,280,`学習を支える条件 ${r.supports}/3`,24,'currentColor','middle');
   result=`学習を支える条件は${r.supports}/3、配慮を要する表示は${r.risks}件です。これは授業の合否、適法性、児童の感情を判定する点数ではありません。`;
+ }else if(id==='gift-rules'){
+  const r=LabMath.gift(v.rule,v.review,v.privateExit),labels=['価格による格差','家族内の圧力','提供者の広さ'],values=[r.price,r.family,r.reach];
+  body=labels.map((label,i)=>`${labText(30,60+i*66,label,18)}<rect x="210" y="${38+i*66}" width="300" height="32" rx="6" fill="currentColor" opacity=".08"/><rect x="210" y="${38+i*66}" width="${values[i]*100}" height="32" rx="6" fill="${labColors[i]}"/>${labText(530,60+i*66,values[i]+'/3',17,'currentColor','end')}`).join('')+labText(300,260,`自由意思を支える防護策 ${r.safeguards}/2`,23,'currentColor','middle');
+  result=`${r.label}。第三者確認は${r.review?'あり':'なし'}、理由を告げない撤回は${r.privateExit?'可能':'不可'}。棒は実測値ではなく、制度の論点を見落とさないための目印です。`;
+ }else if(id==='rush-hour-spread'){
+  const r=LabMath.rush(v.people,v.trains,v.capacity,v.shift),width=Math.min(500,r.rate*2.5),color=r.rate>150?labColors[1]:labColors[0];
+  body=labText(300,45,'ピーク一時間の混雑率',22,'currentColor','middle')+`<rect x="50" y="90" width="500" height="58" rx="8" fill="currentColor" opacity=".08"/><rect x="50" y="90" width="${width}" height="58" rx="8" fill="${color}"/>`+labText(300,130,r.rate.toFixed(1)+'%',30,'white','middle')+labText(300,205,`ピーク ${r.peak.toFixed(0)}人 / 輸送力 ${r.transport.toFixed(0)}人`,21,'currentColor','middle')+labText(300,252,`ピーク外へ移動 ${r.shifted.toFixed(0)}人`,19,'currentColor','middle');
+  result=`混雑率は${r.rate.toFixed(1)}%。${v.people}人のうち${r.shifted.toFixed(0)}人をピーク外へ移し、${v.trains}本×${v.capacity}人の輸送力と比べました。`;
+ }else if(id==='market-mix'){
+  const growth=[v.cards,v.classic,v.hobby],r=LabMath.market(growth,[v.cardShare,v.classicShare]),labels=['カード','従来玩具','ホビー'];
+  body=labels.map((label,i)=>labBar(55+i*62,label,r.shares[i],labColors[i])).join('')+labText(300,263,`市場平均 ${r.market.toFixed(1)}% / 店 ${r.store.toFixed(1)}%`,24,'currentColor','middle');
+  result=`市場全体は前年を100とすると${r.market.toFixed(1)}、架空の店は${r.store.toFixed(1)}。店の構成は${labels.map((x,i)=>x+' '+r.shares[i].toFixed(1)+'%').join('、')}です。`;
  }else if(id==='seat-formulas'){
   const votes=[v.a,v.b,v.c];
   const rows=[LabMath.seats(votes,v.n).seats,LabMath.seats(votes,v.n,2).seats];

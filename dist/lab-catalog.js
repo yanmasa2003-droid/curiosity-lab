@@ -1365,6 +1365,63 @@ const LAB_EXPERIMENTS=[
   "checked": "2026-12-13"
  },
  {
+  "id": "gift-rules",
+  "group": "社会と制度",
+  "title": "贈る制度を変えると、圧力は消える？",
+  "short": "売買・待機・家族限定・匿名提供の違いを点検する。",
+  "article": "gift-pressure",
+  "controls": [
+   {"key":"rule","label":"寿命を渡す仕組み","options":["自由に売買","待機列のみ","家族限定の無償提供","匿名の無償提供"],"value":0,"type":"select"},
+   {"key":"review","label":"利害から離れた第三者確認","options":["なし","あり"],"value":0,"type":"select"},
+   {"key":"privateExit","label":"理由を伝えない撤回","options":["できない","できる"],"value":0,"type":"select"}
+  ],
+  "prompt": "家族限定へ切り替え、金銭の格差が消えても家族内圧力が残るか見てください。次に二つの防護策を加えます。",
+  "explain": "制度ごとに、価格による格差、家族関係の圧力、提供者の範囲を別々に表示します。第三者確認と非公開の撤回は、本人の自由意思を支える防護策として扱います。",
+  "limit": "架空の寿命移転を使う倫理的な比較模型です。実在する臓器移植の適否、提供可能性、医学的優先順位を判定せず、表示は効果の実測値でもありません。",
+  "preset": {"rule":2,"review":1,"privateExit":1},
+  "references": [{"name":"厚生労働省：臓器移植法運用ガイドライン","url":"https://www.mhlw.go.jp/web/t_doc?dataId=00ta6684&dataType=1&pageNo=1","language":"ja"}],
+  "checked": "2026-12-20"
+ },
+ {
+  "id": "rush-hour-spread",
+  "group": "社会と制度",
+  "title": "同じ人数を、時間へ広げたら？",
+  "short": "列車の輸送力とピーク集中を別々に動かす。",
+  "article": "rush-hour-synchrony",
+  "controls": [
+   {"key":"people","label":"最混雑時間帯へ来る人","min":6000,"max":18000,"value":12000,"unit":"人","step":500,"type":"range"},
+   {"key":"trains","label":"一時間の列車本数","min":10,"max":30,"value":20,"unit":"本","step":1,"type":"range"},
+   {"key":"capacity","label":"一列車の模型上の定員","min":400,"max":800,"value":500,"unit":"人","step":50,"type":"range"},
+   {"key":"shift","label":"ピーク外へ移す割合","min":0,"max":40,"value":0,"unit":"%","step":5,"type":"range"}
+  ],
+  "prompt": "利用者総数を保ち、ピーク外へ20%移してください。次に分散を0へ戻し、列車本数だけを増やして比べます。",
+  "explain": "混雑率＝ピーク時間の輸送人員÷（一列車の定員×本数）で計算します。分散は分子、増便や定員増は分母へ働きます。",
+  "limit": "一時間を一つの箱として扱う架空模型です。実際の路線の編成、駅ごとの乗降、遅延、線路容量、安全限界、運行費、移動した先の混雑は含みません。",
+  "preset": {"people":12000,"trains":20,"capacity":500,"shift":20},
+  "references": [{"name":"国土交通省：都市鉄道の混雑率調査（2025年度）","url":"https://www.mlit.go.jp/report/press/tetsudo04_hh_000139.html","language":"ja"}],
+  "checked": "2026-12-20"
+ },
+ {
+  "id": "market-mix",
+  "group": "社会と制度",
+  "title": "市場が伸びても、店は縮む？",
+  "short": "三分野の成長率と店の売上構成を重ねる。",
+  "article": "growing-market-failing-store",
+  "controls": [
+   {"key":"cards","label":"カード分野の成長率","min":70,"max":150,"value":120,"unit":"%","step":5,"type":"range"},
+   {"key":"classic","label":"従来玩具の成長率","min":70,"max":150,"value":90,"unit":"%","step":5,"type":"range"},
+   {"key":"hobby","label":"ホビー分野の成長率","min":70,"max":150,"value":110,"unit":"%","step":5,"type":"range"},
+   {"key":"cardShare","label":"架空の店のカード比率","min":0,"max":100,"value":10,"unit":"%","step":5,"type":"range"},
+   {"key":"classicShare","label":"架空の店の従来玩具比率","min":0,"max":100,"value":70,"unit":"%","step":5,"type":"range"}
+  ],
+  "prompt": "市場の三分野を合計では成長する条件にし、店の従来玩具比率を70%から20%へ動かしてください。残りがホビー比率です。",
+  "explain": "市場は三分野を同じ大きさとして平均し、店は入力した売上構成で成長率を重み付けします。市場と店が違う商品構成なら、変化率も分かれます。",
+  "limit": "学習用の三分野模型で、日本トイザらスの実際の売上構成や将来を再現・予測しません。比率の残りをホビーとし、合計が100%を超える入力は自動的に正規化します。",
+  "preset": {"cards":120,"classic":90,"hobby":110,"cardShare":45,"classicShare":25},
+  "references": [{"name":"日本玩具協会：2025年度玩具市場規模","url":"https://toys.or.jp/shijoudata/","language":"ja"}],
+  "checked": "2026-12-20"
+ },
+ {
   "id": "pendulum",
   "group": "科学と偶然",
   "title": "振り子のリズム",
