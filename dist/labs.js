@@ -297,6 +297,33 @@ function labModel(id,v){let body='',result='',richVisual='';
   const growth=[v.cards,v.classic,v.hobby],r=LabMath.market(growth,[v.cardShare,v.classicShare]),labels=['カード','従来玩具','ホビー'];
   body=labels.map((label,i)=>labBar(55+i*62,label,r.shares[i],labColors[i])).join('')+labText(300,263,`市場平均 ${r.market.toFixed(1)}% / 店 ${r.store.toFixed(1)}%`,24,'currentColor','middle');
   result=`市場全体は前年を100とすると${r.market.toFixed(1)}、架空の店は${r.store.toFixed(1)}。店の構成は${labels.map((x,i)=>x+' '+r.shares[i].toFixed(1)+'%').join('、')}です。`;
+ }else if(id==='relief-light'){
+  const shadow=v.angle===90?0:v.height/Math.tan(v.angle*Math.PI/180);
+  const top=220-v.height*8;
+  const edge=250;
+  const target=edge+8*8;
+  const tip=edge+shadow*8;
+  const reached=shadow>=8;
+  body=labText(40,47,'木の板の断面',19)+
+   `<path d="M48 220H552V247H48Z" fill="#e4cdaa"/>
+     <path d="M200 220V${top}H${edge}V220Z" fill="#997153"/>
+     <path d="M${edge} 220H${tip}" stroke="#3e3846" stroke-width="8"/>
+     <path d="M${edge-34*Math.cos(v.angle*Math.PI/180)} ${top-34*Math.sin(v.angle*Math.PI/180)}L${edge} ${top}L${tip} 220" fill="none" stroke="#a17024" stroke-width="3" stroke-dasharray="6 4"/>
+     <circle cx="${target}" cy="220" r="6" fill="#286b92" stroke="white" stroke-width="2"/>`+
+   labText(target,276,'8 cm先の模様',18,'currentColor','middle');
+  result=`影の長さは約${shadow.toFixed(1)} cm。8 cm先の模様に影は${reached?'届きます':'届きません'}。`;
+ }else if(id==='mural-angle'){
+  const angle=2*Math.atan(v.width/(2*v.distance))*180/Math.PI;
+  const scale=Math.min(390/v.distance,208/v.width);
+  const x=92+v.distance*scale;
+  const half=v.width*scale/2;
+  body=labText(45,28,'上から見た図',17)+
+   `<path d="M92 155L${x} ${155-half}V${155+half}Z" fill="#dfdcea" stroke="#747098" stroke-width="2"/>
+     <path d="M${x} ${155-half}V${155+half}" stroke="#4b4e8c" stroke-width="9" stroke-linecap="round"/>
+     <circle cx="92" cy="155" r="7" fill="#4b4e8c"/>`+
+   labText(78,160,'目',16,'currentColor','end')+
+   labText(300,292,`幅 ${v.width} m ／ 距離 ${v.distance} m`,22,'currentColor','middle');
+  result=`絵の両端を結ぶ二本の視線の開きは約${angle.toFixed(1)}°です。幅と距離を同じ倍率で変えると、この角度は変わりません。`;
  }else if(id==='seat-formulas'){
   const votes=[v.a,v.b,v.c];
   const rows=[LabMath.seats(votes,v.n).seats,LabMath.seats(votes,v.n,2).seats];

@@ -1422,6 +1422,40 @@ const LAB_EXPERIMENTS=[
   "checked": "2026-12-20"
  },
  {
+  "id": "relief-light",
+  "group": "歴史と文化",
+  "title": "木彫に斜めから光を当てたら？",
+  "short": "彫りの高さと光の向きで、影がどこまで伸びるか見る。",
+  "article": "temple-relief-stories",
+  "controls": [
+   {"key":"height","label":"浮き出た部分の高さ","min":1,"max":6,"value":3,"unit":" cm","step":1,"type":"range"},
+   {"key":"angle","label":"板面に対する光の角度","min":15,"max":90,"value":60,"unit":"°","step":5,"type":"range"}
+  ],
+  "prompt": "高さを3 cmに保ち、光の角度を60°から15°へ。青い印まで影が届く条件を探してください。",
+  "explain": "板の断面を真横から描き、左から来た光が浮き出た形に遮られる様子を示します。光の角度が浅いほど、同じ高さでも影は遠くへ届きます。青い印は形の後ろ8 cmに置いた架空の模様です。",
+  "limit": "平らな板と一方向からの光を使う模型です。実物の木彫の形、寸法、反射光、光源の大きさは含みません。",
+  "preset": {"height":3,"angle":15},
+  "references": [],
+  "checked": "2026-12-27"
+ },
+ {
+  "id": "mural-angle",
+  "group": "芸術とデザイン",
+  "title": "絵も距離も半分なら、同じ大きさに見える？",
+  "short": "絵の幅と立つ位置を変えて、視野の中で占める角度を比べる。",
+  "article": "chapel-scale",
+  "controls": [
+   {"key":"width","label":"絵の横幅","min":1,"max":8,"value":4,"unit":" m","step":0.5,"type":"range"},
+   {"key":"distance","label":"絵から目までの距離","min":1,"max":8,"value":4,"unit":" m","step":0.5,"type":"range"}
+  ],
+  "prompt": "最初の条件を残し、幅と距離を両方2 mへ。次に距離だけ遠ざけ、二本の視線の開きがどう変わるかを見ます。",
+  "explain": "上から見た図で、目から絵の両端へ視線を引きます。絵の幅と距離が同じ比率で変わると、視線の間の角度は保たれます。",
+  "limit": "正面の平らな絵を、中央の高さで見る幾何モデルです。図の縮尺は条件に合わせて変わります。礼拝堂の寸法や曲面、見上げる姿勢、細部の見やすさは再現しません。",
+  "preset": {"width":2,"distance":2},
+  "references": [],
+  "checked": "2026-12-27"
+ },
+ {
   "id": "pendulum",
   "group": "科学と偶然",
   "title": "振り子のリズム",

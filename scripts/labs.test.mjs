@@ -6,8 +6,8 @@ const content=JSON.parse(fs.readFileSync('dist/content.json'));
 const ctx=vm.createContext({document:{addEventListener(){}},location:{hash:'#lab'},data:content.articles,esc:x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),videoCard:v=>`<div>${v.title} ${v.url}</div>`});
 vm.runInContext(fs.readFileSync('dist/lab-catalog.js','utf8')+'\n'+fs.readFileSync('dist/labs.js','utf8')+'\nthis.catalog=LAB_EXPERIMENTS;this.groups=LAB_GROUPS;this.math=LabMath;',ctx);
 const plain=x=>JSON.parse(JSON.stringify(x));
-test('44 experiments span eight genres with live exhibit links and Japanese media',()=>{
- assert.equal(ctx.catalog.length,44);assert.equal(new Set(ctx.catalog.map(e=>e.id)).size,44);assert.equal(ctx.groups.length,8);
+test('46 experiments span eight genres with live exhibit links and Japanese media',()=>{
+ assert.equal(ctx.catalog.length,46);assert.equal(new Set(ctx.catalog.map(e=>e.id)).size,46);assert.equal(ctx.groups.length,8);
  for(const g of ctx.groups)assert.ok(ctx.catalog.filter(e=>e.group===g.name).length>=3,g.name);
  for(const e of ctx.catalog){const a=content.articles.find(a=>a.id===e.article);assert.ok(a,e.id);assert.ok(a.videos.some(v=>['ja','ja-subtitles','ja-text'].includes(v.language)),e.id);assert.ok(e.explain.length>50&&e.limit.length>25,e.id);for(const s of e.references){assert.equal(s.language,'ja');assert.equal(new URL(s.url).protocol,'https:')};ctx.fixture=e;assert.match(vm.runInContext('labMedia(fixture)',ctx),/日本語の参考資料/)}
 });
@@ -55,8 +55,8 @@ test('new video-led models preserve their units and milestones',()=>{
  const market=ctx.math.market([120,90,110],[10,70]);assert.equal(Math.round(market.shares.reduce((a,b)=>a+b)),100);assert.equal(market.store,97);
 });
 test('gallery filtering and every direct experiment route render a complete experience',()=>{
- assert.equal((vm.runInContext('lab()',ctx).match(/class="lab-tile"/g)||[]).length,44);
- vm.runInContext("labGroup='歴史と文化'",ctx);assert.equal((vm.runInContext('lab()',ctx).match(/class="lab-tile"/g)||[]).length,7);
+ assert.equal((vm.runInContext('lab()',ctx).match(/class="lab-tile"/g)||[]).length,46);
+ vm.runInContext("labGroup='歴史と文化'",ctx);assert.equal((vm.runInContext('lab()',ctx).match(/class="lab-tile"/g)||[]).length,8);
  for(const e of ctx.catalog){ctx.location.hash='#lab-'+e.id;const html=vm.runInContext('lab()',ctx);assert.match(html,/lab-workshop/);assert.match(html,/日本語の参考資料/);assert.match(html,/いまの発見をGPTへコピー/)}
 });
 
@@ -67,4 +67,13 @@ test('video lessons link to distinct experiments and show inspectable outcomes',
  }
  assert.deepEqual(plain(ctx.math.seats([54,33,13],4).seats),[3,1,0]);
  assert.deepEqual(plain(ctx.math.seats([54,33,13],4,2).seats),[2,1,1]);
+});
+
+test('relief shadows respond to side lighting and mural viewing angles preserve scale ratios',()=>{
+ assert.match(vm.runInContext("labModel('relief-light',{height:3,angle:90}).result",ctx),/0\.0 cm.*届きません/);
+ assert.match(vm.runInContext("labModel('relief-light',{height:3,angle:15}).result",ctx),/11\.2 cm.*届きます/);
+ const large=vm.runInContext("labModel('mural-angle',{width:4,distance:4}).result",ctx);
+ assert.match(large,/53\.1°/);
+ assert.equal(large,vm.runInContext("labModel('mural-angle',{width:2,distance:2}).result",ctx));
+ assert.match(vm.runInContext("labModel('mural-angle',{width:2,distance:4}).result",ctx),/28\.1°/);
 });
